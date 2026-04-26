@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  background: #dae0e6;
+  color: #1a1a1b;
+  font-size: 14px;
+}
+
+a { color: inherit; }
+
+/* Make the map selection stand out */
+.rsm-geography {
+  outline: none;
+}
+.rsm-geography:focus { outline: none; }

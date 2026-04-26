@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  profile          Profile?
+  posts            Post[]
+  comments         Comment[]
+  votes            Vote[]
+  commentVotes     CommentVote[]
+  visitedCountries VisitedCountry[]
+}
+
+model Profile {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio         String  @default("")
+  homeCountry String?
+  citiesCount Int     @default(0)
+}
+
+model Community {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  rules       String   @default("")
+  memberCount Int      @default(0)
+  createdAt   DateTime @default(now())
+  posts       Post[]
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  title       String
+  body        String
+  imageUrl    String?
+  country     String?
+  city        String?
+  createdAt   DateTime @default(now())
+
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  comments    Comment[]
+  votes       Vote[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String
+  createdAt DateTime @default(now())
+
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  votes     CommentVote[]
+}
+
+model Vote {
+  id     String @id @default(cuid())
+  value  Int    // 1 or -1
+  userId String
+  postId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  @@unique([userId, postId])
+}
+
+model CommentVote {
+  id        String  @id @default(cuid())
+  value     Int
+  userId    String
+  commentId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  @@unique([userId, commentId])
+}
+
+model VisitedCountry {
+  id          String @id @default(cuid())
+  userId      String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  countryCode String // ISO-3166 alpha-3 (e.g., "USA", "TUR", "DEU")
+  countryName String
+  @@unique([userId, countryCode])
+}
